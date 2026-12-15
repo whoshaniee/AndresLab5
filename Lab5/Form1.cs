@@ -159,37 +159,86 @@ namespace Lab5
         private void btnSwapNumbers_Click(object sender, EventArgs e)
         {
             //call ftn DataPresent twice sending string returning boolean
+            bool present1 = DataPresent(lblDice1.Text);
+            bool present2 = DataPresent(lblDice2.Text);
 
             //if data present in both labels, call SwapData sending both strings
+            if (present1 && present2)
+            {
+                string dice1 = lblDice1.Text;
+                string dice2 = lblDice2.Text;
 
-            //put data back into labels
+                SwapData(ref dice1, ref dice2);
 
+                //put data back into labels
+                lblDice1.Text = dice1;
+                lblDice2.Text = dice2;
+            }
             //if data not present in either label display error msg
+            else
+            {
+                MessageBox.Show("Please roll the dice first.");
+            }
         }
 
         /* Name: DataPresent
         * Sent: string
         * Return: bool (true if data, false if not) 
         * See if string is empty or not*/
-
+        private bool DataPresent(string data)
+        {
+            //check if the string contains data
+            return data != "";
+        }
 
         /* Name: SwapData
         * Sent: 2 strings
         * Return: none 
         * Swaps the memory locations of two strings*/
+        private void SwapData(ref string data1, ref string data2)
+        {
+            //store the first value temporarily
+            string temp = data1;
+
+            //swap the values
+            data1 = data2;
+            data2 = temp;
+        }
 
         private void btnGenerate_Click(object sender, EventArgs e)
         {
             //declare variables and array
+            int number = (int)nudNumber.Value;
+            int[] marks = new int[number];
+            int pass, fail;
+            int index = 0;
+            double average;
 
             //check if seed value
+            if (chkSeed.Checked)
+            {
+                rand = new Random(1000);
+            }
+
+            //clear the listbox
+            lstMarks.Items.Clear();
 
             //fill array using random number
+            while (index < marks.Length)
+            {
+                marks[index] = rand.Next(40, 101);
+                lstMarks.Items.Add(marks[index]);
+                index++;
+            }
 
             //call CalcStats sending and returning data
+            average = CalcStats(marks, out pass, out fail);
 
             //display data sent back in labels - average, pass and fail
             // Format average always showing 2 decimal places 
+            lblAverage.Text = average.ToString("F2");
+            lblPass.Text = pass.ToString();
+            lblFail.Text = fail.ToString();
 
         } // end Generate click
 
@@ -216,6 +265,26 @@ namespace Lab5
             }
         }
 
+        private void chkSeed_CheckedChanged(object sender, EventArgs e)
+        {
+            //check if seed value is selected
+            if (chkSeed.Checked)
+            {
+                //ask the user if they want to use a seed value
+                DialogResult answer = MessageBox.Show(
+                    "Do you want to use a seed value?",
+                    "Seed Value",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                //uncheck the checkbox if the answer is No
+                if (answer == DialogResult.No)
+                {
+                    chkSeed.Checked = false;
+                }
+            }
+        }
+
         /* Name: CalcStats
         * Sent: array and 2 integers
         * Return: average (double) 
@@ -223,5 +292,35 @@ namespace Lab5
         * Passmark is 60%
         * Calculate average and count how many marks pass and fail
         * The pass and fail values must also get returned for display*/
+        private double CalcStats(int[] marks, out int pass, out int fail)
+        {
+            //initialize variables
+            int total = 0;
+            pass = 0;
+            fail = 0;
+
+            //loop through each mark in the array
+            foreach (int mark in marks)
+            {
+                //add mark to total
+                total += mark;
+
+                //check if mark is pass or fail
+                if (mark >= 60)
+                {
+                    pass++;
+                }
+                else
+                {
+                    fail++;
+                }
+            }
+
+            //calculate the average
+            double average = (double)total / marks.Length;
+
+            //return the average
+            return average;
+        }
     }
 }
