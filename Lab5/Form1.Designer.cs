@@ -184,6 +184,7 @@
             radOneRoll.TabStop = true;
             radOneRoll.Text = "One Roll";
             radOneRoll.UseVisualStyleBackColor = true;
+            radOneRoll.CheckedChanged += radOneRoll_CheckedChanged;
             // 
             // groupBox1
             // 
@@ -365,7 +366,7 @@
             Margin = new Padding(5, 4, 5, 4);
             Name = "Form1";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Lab 5 by Shane Andres";
+            Text = "Lab 5 ";
             Load += Form1_Load;
             grpOneRoll.ResumeLayout(false);
             grpOneRoll.PerformLayout();
